@@ -1,0 +1,73 @@
+{
+  "name": "Error Handler",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Chapter 6: hears about failed runs\n1. Click **Publish**. This workflow needs no credentials.\n2. In each agent's **Settings**, choose it under **Error workflow**.\n3. To get an alert, add an email or Slack node after **Edit Fields** and send `message`.",
+        "height": 188,
+        "width": 640
+      },
+      "id": "901fd61b-1008-542d-b5e6-a2f0a118c83c",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -252
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "9ae68e8c-7bed-5f0b-88a4-cb93c1e17d70",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dfc0abc0-9ff9-5307-966a-5111cb7b11c7",
+              "name": "message",
+              "value": "={{ $json.workflow.name }} failed: {{ $json.execution.error.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "16a03a81-6d66-5f36-89d0-3f9377c21da8",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

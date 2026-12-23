@@ -1,0 +1,164 @@
+{
+  "name": "Research Agent Webhook Page",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Chapter 5: the agent behind your own page\n1. Pick your credentials in **OpenAI Chat Model** and **Tavily**.\n2. Click **Publish**.\n3. Get `index.html` from the same folder of the repo, put your n8n address into it, and open it in a browser.\n\nThis workflow and Research Agent Webhook share one address. Publish one of them.",
+        "height": 188,
+        "width": 640
+      },
+      "id": "a6a95063-72ec-5ed7-9b07-1aeab6db7f11",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -252
+      ]
+    },
+    {
+      "parameters": {
+        "path": "/research",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "d7711f2e-f002-5aef-b656-08ba783efc3f",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "8b4484b0-3bb4-55d6-98f1-fd2cb0d38e53"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Today is {{ $now.toFormat('MMMM d, yyyy') }}. Research the following topic thoroughly: {{ $json.query.topic }}",
+        "options": {
+          "systemMessage": "You are a thorough research assistant. When given a topic, run 3 to 5 searches for relevant information, then produce a well-organized summary report with key findings, sources, and actionable insights. Only list URLs that came back from your searches. If the searches do not answer the topic, say so and list no sources. Write in plain text, with no Markdown symbols."
+        }
+      },
+      "id": "cc8aa48d-9ed2-5cf1-a941-a9371c6a1a2b",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-6-luna"
+        },
+        "options": {
+          "reasoningEffort": "low"
+        }
+      },
+      "id": "109c51a0-0c7d-56c4-9a4c-22ea2cf40577",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        160,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "searchDepth": "basic",
+        "options": {}
+      },
+      "id": "86029ff0-9d7a-5ea1-8874-360b11efa028",
+      "name": "Tavily",
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 2.1,
+      "position": [
+        384,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=<h1>Your report</h1>\n<pre style=\"white-space: pre-wrap;\">{{ $json.output }}</pre>",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html"
+              }
+            ]
+          }
+        }
+      },
+      "id": "d9b88adb-a348-5a10-9e6d-2a9c4815d139",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        576,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

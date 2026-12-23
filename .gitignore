@@ -1,0 +1,8 @@
+.env
+venv/
+crew-venv/
+__pycache__/
+.pytest_cache/
+chroma_data/
+*_report.md
+.DS_Store

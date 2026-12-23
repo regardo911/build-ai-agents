@@ -1,0 +1,125 @@
+{
+  "name": "Research Agent v1",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Chapter 4: your first agent\n1. Open **OpenAI Chat Model** and pick your OpenAI credential.\n2. Open **Tavily** and pick your Tavily credential. If the node is not installed yet, click it and choose **Install** first.\n3. Click **Open chat** at the bottom, type a topic, and press Enter.",
+        "height": 188,
+        "width": 640
+      },
+      "id": "d0b7b20b-50d0-5919-8ca4-4796011db575",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -252
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "53d98dc2-c5ff-5350-af6d-18a2e0cc078b",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "2697c182-3289-5270-a08f-2e5879999656"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a thorough research assistant. When given a topic, run 3 to 5 searches for relevant information, then produce a well-organized summary report with key findings, sources, and actionable insights. Only list URLs that came back from your searches. If the searches do not answer the topic, say so and list no sources."
+        }
+      },
+      "id": "38ad2652-af69-58c4-a0a8-2058cd83ff18",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-6-luna"
+        },
+        "options": {
+          "reasoningEffort": "low"
+        }
+      },
+      "id": "6d3a2651-afab-57e1-a266-911dfa3d0c6f",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        160,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "searchDepth": "basic",
+        "options": {}
+      },
+      "id": "f0043dfd-6f14-5f51-82a5-c511fee3037b",
+      "name": "Tavily",
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 2.1,
+      "position": [
+        384,
+        224
+      ]
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

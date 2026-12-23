@@ -1,0 +1,192 @@
+{
+  "name": "Load the FAQ",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Chapter 11: load your FAQ\n1. Pick your Chroma credential in **Save FAQ** and your OpenAI credential in **Embeddings OpenAI**.\n2. Click **Publish** and open the form's **Production URL**.\n3. Upload a CSV file with two columns, `question` and `answer`. Each upload replaces the FAQ that was there.",
+        "height": 216,
+        "width": 640
+      },
+      "id": "a66ec6e4-a4b8-5440-aba0-e44d3f2d4af5",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Load the FAQ",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "faq",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".csv",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "d31d9b1b-2f2a-50b2-a908-26c6d0345b8b",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5522bcf8-bfc2-52a9-b752-4d097eba8242"
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "faq",
+        "options": {}
+      },
+      "id": "6a3cb10e-ad50-539f-ad38-683aeb99dcf3",
+      "name": "Extract from File",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "chromaCollection": {
+          "__rl": true,
+          "value": "faq",
+          "mode": "id"
+        },
+        "options": {
+          "clearCollection": true
+        },
+        "authentication": "chromaSelfHostedApi"
+      },
+      "id": "5c3ad6c5-64a6-56d1-a56b-2ff23b87f1d2",
+      "name": "Save FAQ",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreChromaDB",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      },
+      "id": "3046d8f0-0f0f-5265-8dcb-718479ce903a",
+      "name": "Embeddings OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.question }}\n{{ $json.answer }}",
+        "options": {}
+      },
+      "id": "3fda5aed-84bb-5a7e-8dd6-45184c068e9e",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        608,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "FAQ loaded",
+        "completionMessage": "={{ $('Extract from File').all().length }} entries are in the faq collection.",
+        "options": {}
+      },
+      "id": "65e44c39-449a-5709-b8e2-78fdef2dceb2",
+      "name": "Form",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        800,
+        0
+      ],
+      "webhookId": "f44565db-7be0-5677-be60-9a769116e431"
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Save FAQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Save FAQ",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Save FAQ",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save FAQ": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

@@ -1,0 +1,194 @@
+{
+  "name": "Research Agent Hardened",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Chapter 6: the agent that survives bad input\n1. Import and publish **Error Handler** first (`n8n-error-handler.json`).\n2. Pick your credentials in **OpenAI Chat Model** and **Tavily**.\n3. Open **Settings** from the three-dot menu, choose **Error Handler** under **Error workflow**, and save.\n4. Click **Publish**. Submit `xkfjghqwert` in the form: you get a report that says nothing was found.",
+        "height": 244,
+        "width": 640
+      },
+      "id": "a6046d88-da4a-5bcd-93fd-bbc390f08d04",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -308
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Research Agent",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "topic",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "592fdeb5-91c5-5525-81bd-069ba2c1bc6a",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "225a03dc-4d32-53e1-94b4-56ca7c1015ab"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Today is {{ $now.toFormat('MMMM d, yyyy') }}. Research the following topic thoroughly: {{ $json.topic }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a thorough research assistant. When given a topic, run 3 to 5 searches for relevant information, then produce a well-organized summary report with key findings, sources, and actionable insights. Only list URLs that came back from your searches. If the searches do not answer the topic, say so and list no sources. Write in plain text, with no Markdown symbols.",
+          "maxIterations": 10
+        }
+      },
+      "id": "3e2f1915-fa33-5414-a14f-fd85177a01fc",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-6-luna"
+        },
+        "options": {
+          "reasoningEffort": "low"
+        }
+      },
+      "id": "b484e138-00be-54ee-abcb-248ea328a5f0",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        96,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "searchDepth": "basic",
+        "options": {}
+      },
+      "id": "fc8e5217-9f06-5d54-a35d-5e821f693886",
+      "name": "Tavily",
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 2.1,
+      "position": [
+        288,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"title\": \"Report title\",\n  \"summary\": \"Two or three sentences\",\n  \"key_findings\": [\"First finding\", \"Second finding\"],\n  \"sources\": [\"https://example.com/page\"],\n  \"confidence\": \"high, medium, or low\"\n}"
+      },
+      "id": "f68a9841-c23b-5066-b440-755f1e758965",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Your report",
+        "completionMessage": "={{ $json.output.title }}\n\n{{ $json.output.summary }}\n\nKey findings:\n{{ $json.output.key_findings.join('\\n') }}\n\nSources:\n{{ $json.output.sources.join('\\n') }}\n\nConfidence: {{ $json.output.confidence }}",
+        "options": {}
+      },
+      "id": "8cfb50b2-4df7-535d-ac59-a454a6d78503",
+      "name": "Form",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        576,
+        0
+      ],
+      "webhookId": "eb169d64-f6c4-55d1-b42f-fd22405628ce"
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

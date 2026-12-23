@@ -1,0 +1,129 @@
+{
+  "name": "Research Agent Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Chapter 5: the agent for other apps\n1. Pick your credentials in **OpenAI Chat Model** and **Tavily**.\n2. Click **Publish**.\n3. Open your n8n address plus `/webhook/research?topic=coffee`. The report comes back as JSON.",
+        "height": 188,
+        "width": 640
+      },
+      "id": "baeb89b7-f994-55c6-9760-8deb183d65df",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -252
+      ]
+    },
+    {
+      "parameters": {
+        "path": "/research",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "f076c56b-57a2-5ea7-836e-6dd93fc62de8",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "2e6b92e5-620c-578b-a64f-89933160ce01"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Today is {{ $now.toFormat('MMMM d, yyyy') }}. Research the following topic thoroughly: {{ $json.query.topic }}",
+        "options": {
+          "systemMessage": "You are a thorough research assistant. When given a topic, run 3 to 5 searches for relevant information, then produce a well-organized summary report with key findings, sources, and actionable insights. Only list URLs that came back from your searches. If the searches do not answer the topic, say so and list no sources. Write in plain text, with no Markdown symbols."
+        }
+      },
+      "id": "dfc231c1-0308-5e50-bc96-8cfb23c4983a",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-6-luna"
+        },
+        "options": {
+          "reasoningEffort": "low"
+        }
+      },
+      "id": "4d2fff9d-cffe-5a51-b128-8ad2a17c0224",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        160,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "searchDepth": "basic",
+        "options": {}
+      },
+      "id": "30dde249-d35a-51a0-88e6-dd405d68eaf3",
+      "name": "Tavily",
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 2.1,
+      "position": [
+        384,
+        224
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

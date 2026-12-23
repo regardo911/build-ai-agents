@@ -1,0 +1,54 @@
+SERVICE PROPOSAL: [Agent Type] for [Business Type]
+
+WHAT YOU GET:
+[2-3 sentences describing the agent and what it does.
+Be specific: "An AI agent that handles incoming
+appointment requests via text, checks your calendar
+for availability, books confirmed appointments, and
+sends patients a confirmation message."]
+
+WHAT IT REPLACES:
+[Specific manual task it automates and estimated
+hours saved per week. "Replaces approximately 15
+hours/week of phone-based scheduling."]
+
+HOW IT WORKS:
+1. [Step 1 - e.g., "Patient texts your business number"]
+2. [Step 2 - e.g., "Agent checks your calendar"]
+3. [Step 3 - e.g., "Agent books the appointment"]
+4. [Step 4 - e.g., "Patient and staff get confirmation"]
+
+WHAT'S INCLUDED:
+- Custom agent built for your specific workflow
+- Integration with [specific tools: calendar, CRM, etc.]
+- Hosting and monitoring (24/7 availability)
+- Monthly optimization based on usage patterns
+- [Hours] of support per month for questions and updates
+
+YOUR DATA:
+[What the agent can see, where it is stored, and who can
+see it. For health data: signed BAA (business associate
+agreement) in place before launch.]
+
+INVESTMENT:
+$[price]/month (month-to-month, cancel anytime)
+Setup fee: $[one-time amount or "waived for the
+first 3 clients"]
+
+API costs (OpenAI, etc.) are included. No surprise
+bills.
+
+TIMELINE:
+- Week 1: Discovery call + system access
+- Week 2: Agent built and tested
+- Week 3: Deployed and live with your team
+- Ongoing: Monthly review and optimization
+
+WHY ME:
+[2-3 sentences about your experience building agents,
+the specific results you've achieved, and why you're
+the right person for this project.]
+
+NEXT STEP:
+Let's do a 15-minute call to see if this is a fit.
+[Your calendar link or email]

@@ -1,0 +1,165 @@
+{
+  "name": "Research Agent Form",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Chapter 5: the agent on a web page\n1. Pick your credentials in **OpenAI Chat Model** and **Tavily**.\n2. Click **Publish**.\n3. Open **On form submission** and copy the **Production URL**. That is the page you share.",
+        "height": 188,
+        "width": 640
+      },
+      "id": "9daf3fa2-81f9-5b8a-a9ed-42f69bad02f6",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -252
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Research Agent",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "topic",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "724b9a5a-e887-5f24-9bd3-42f11df6352a",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "a179c40f-2677-58f2-abd7-63abdadaa2c4"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Today is {{ $now.toFormat('MMMM d, yyyy') }}. Research the following topic thoroughly: {{ $json.topic }}",
+        "options": {
+          "systemMessage": "You are a thorough research assistant. When given a topic, run 3 to 5 searches for relevant information, then produce a well-organized summary report with key findings, sources, and actionable insights. Only list URLs that came back from your searches. If the searches do not answer the topic, say so and list no sources. Write in plain text, with no Markdown symbols."
+        }
+      },
+      "id": "8e92580e-e009-5ead-92b5-06f64c745690",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-6-luna"
+        },
+        "options": {
+          "reasoningEffort": "low"
+        }
+      },
+      "id": "a7841033-7790-5287-8a0e-0dfa59e984c0",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        160,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "searchDepth": "basic",
+        "options": {}
+      },
+      "id": "1de585f0-cd4d-51ae-b090-8f489cb784dd",
+      "name": "Tavily",
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 2.1,
+      "position": [
+        384,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Your report",
+        "completionMessage": "={{ $json.output }}",
+        "options": {}
+      },
+      "id": "fca88dd9-d8e9-5f4e-93e1-d3bf53606a6f",
+      "name": "Form",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        576,
+        0
+      ],
+      "webhookId": "1261920b-57a3-5505-9037-48c4d8246b89"
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

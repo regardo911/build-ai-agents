@@ -1,0 +1,345 @@
+{
+  "name": "Research Team",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Chapter 8: researcher, writer, reviewer\n1. Pick your OpenAI credential in the three **OpenAI Chat Model** nodes and your Tavily credential in **Tavily**.\n2. Click **Publish**, open the form's **Production URL**, and submit a topic.\n\n**If** sends a weak draft back to the Writer. It stops when the review starts with APPROVED, or after two rewrites.",
+        "height": 216,
+        "width": 640
+      },
+      "id": "b564c23d-2867-526b-bd27-18680a4e4232",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Research Agent",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "topic",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "76ff15db-4432-59a1-b8c7-1bd02cfd7f90",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "4f1d1887-8911-526e-bc37-71d2259dc6e7"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Today is {{ $now.toFormat('MMMM d, yyyy') }}. Research the following topic thoroughly: {{ $json.topic }}",
+        "options": {
+          "systemMessage": "You are a researcher. Run 3 to 5 searches, then return organized\nfindings. Put the source URL next to every fact. Only use URLs\nthat came back from your searches. If the searches do not answer\nthe topic, say so."
+        }
+      },
+      "id": "c39d74e8-411e-59f0-8ca8-aec12e8e836d",
+      "name": "Researcher",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write a clear report based only on this research. Keep the source\nURLs and add no others. Write in plain text, with no\nMarkdown symbols.\n\nResearch:\n{{ $('Researcher').first().json.output }}{{ $runIndex > 0 ? '\\n\\nYour previous draft:\\n' +\n$('Writer').last().json.output +\n'\\n\\nFix every point in this review:\\n' +\n$('Reviewer').last().json.output : '' }}",
+        "options": {
+          "systemMessage": "You are a report writer."
+        }
+      },
+      "id": "fe2f6e95-cfc5-54f1-ab72-0206774ec239",
+      "name": "Writer",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        576,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Draft:\n{{ $json.output }}\n\nResearch:\n{{ $('Researcher').first().json.output }}",
+        "options": {
+          "systemMessage": "Review the draft against the research. List claims and URLs the\nresearch does not support, and missing findings. If it is good\nenough to send to a client, reply with only the word APPROVED."
+        }
+      },
+      "id": "c80cf054-e0e5-5460-bee3-1c99b4942695",
+      "name": "Reviewer",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        928,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9220fff7-1047-53cf-b4a9-86dbc1ea02cc",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "APPROVED",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            },
+            {
+              "id": "b3dbfeb8-1c5a-56dd-a953-f7135f6c18bc",
+              "leftValue": "={{ $runIndex }}",
+              "rightValue": 2,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "488be70a-0dde-588e-b8c7-a25bc75ae495",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Your report",
+        "completionMessage": "={{ $('Writer').last().json.output }}",
+        "options": {}
+      },
+      "id": "d11dd97c-a80b-5704-b6d2-877d406ba634",
+      "name": "Form",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        1504,
+        -96
+      ],
+      "webhookId": "0aaa433f-9f26-583c-97bc-12622a85e1a0"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-6-luna"
+        },
+        "options": {
+          "reasoningEffort": "low"
+        }
+      },
+      "id": "e84a9379-5299-5445-acce-6bd108d89d01",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        160,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "searchDepth": "basic",
+        "options": {}
+      },
+      "id": "2937f7ff-4642-50d6-9010-d9382554c5a7",
+      "name": "Tavily",
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 2.1,
+      "position": [
+        384,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-6-luna"
+        },
+        "options": {
+          "reasoningEffort": "low"
+        }
+      },
+      "id": "86f7f862-82d7-5661-bb8e-3bf41ba6147b",
+      "name": "OpenAI Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        576,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-6-luna"
+        },
+        "options": {
+          "reasoningEffort": "low"
+        }
+      },
+      "id": "2f5e42ab-4a12-559c-8c36-436d3989694c",
+      "name": "OpenAI Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        928,
+        224
+      ]
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Researcher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Researcher": {
+      "main": [
+        [
+          {
+            "node": "Writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Writer": {
+      "main": [
+        [
+          {
+            "node": "Reviewer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reviewer": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Researcher",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "Researcher",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Writer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Reviewer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}
